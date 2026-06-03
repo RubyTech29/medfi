@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> MedHere — Find Your Medication Nearby</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+  <header class="header" id="header">
+    <div class="header-inner">
+      
+      <a href="/" class="logo">
+        <span class="logo-icon">✚</span>
+        <span class="logo-text">Med<em>Fi</em></span>
+      </a>
+
+    
+      <nav class="nav-links">
+        <a href="#search-section">Search</a>
+        <a href="#Services">Services</a>
+        <a href="#map-section">Map</a>
+        <a href="#join">Pharm House</a>
+      </nav>
+
+      <button class="btn-primary" onclick="scrollToSearch()">Find Medicine</button>
+
+      <button class="hamburger" id="hamburger" >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <nav class="mobile-menu" id="mobileMenu">
+      <a href="#search-section" onclick="closeMobileMenu()">Search</a>
+      <a href="#Services" onclick="closeMobileMenu()">How It Works</a>
+      <a href="#map-section" onclick="closeMobileMenu()">Map</a>
+      <a href="#join" onclick="closeMobileMenu()">Pharm House</a>
+    </nav>
+  </header>
+  <section class="hero" id="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">🇳🇬 Available across Lagos</div>
+      <h1 class="hero-title">
+        Find your<br />
+        <span class="highlight">medication</span><br />
+        in minutes.
+      </h1>
+      <p class="hero-sub">
+        Search any drug. See which nearby pharmacies have it in stock,
+        at what price — then reserve or call directly. No more wandering.
+      </p>
+      <div class="search-box" id="search-section">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="drugInput"
+            class="search-input"
+            placeholder="e.g. Paracetamol, Amoxicillin, Metformin…"
+            autocomplete="off"
+          />
+          <ul class="autocomplete-list" id="autocompleteList"></ul>
+        </div>
+
+        <select class="city-select" id="citySelect">
+          <option value="">All Cities</option>
+          <option value="Lagos">Lagos</option>
+          <option value="Abuja">Abuja</option>
+          <option value="Accra">Accra</option>
+          <option value="Dakar">Dakar</option>
+        </select>
+
+        <label class="toggle-wrap">
+          <input type="checkbox" id="stockToggle" />
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">In stock only</span>
+        </label>
+
+        <button class="search-btn" id="searchBtn" onclick="performSearch()">
+          Search
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>5+</strong> Pharmacies</div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>30+</strong> Drugs Listed</div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>Free</strong> to Search</div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="pill-card">
+        <div class="pill-card-header">
+          <span class="pill-icon">💊</span>
+          <div>
+            <div class="pill-name">Paracetamol</div>
+            <div class="pill-brand">Panadol 500mg</div>
+          </div>
+          <span class="in-stock-badge">In Stock</span>
+        </div>
+        <div class="pill-card-pharmacies">
+          <div class="mini-pharmacy">
+            <span>HealthPlus Marina</span>
+            <span class="price">₦350</span>
+          </div>
+          <div class="mini-pharmacy">
+            <span>MedPlus Ikeja</span>
+            <span class="price">₦250</span>
+          </div>
+          <div class="mini-pharmacy">
+            <span>Lifeline Surulere</span>
+            <span class="price">₦400</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="results-section" id="resultsSection" style="display:none">
+    <div class="container">
+      <div class="results-header">
+        <div>
+          <h2 class="results-title" id="resultsTitle">Results</h2>
+          <p class="results-count" id="resultsCount"></p>
+        </div>
+        <select class="sort-select" id="sortSelect" onchange="sortResults()">
+          <option value="stock">In Stock First</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+
+      <div class="loader" id="loader" style="display:none">
+        <div class="spinner"></div>
+        <p>Searching pharmacies…</p>
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🔍</div>
+        <h3>No results found</h3>
+        <p>Try a different drug name or remove filters.</p>
+      </div>
+
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+  </section>
+
+  <section class="Services" id="Services">
+    <div class="container">
+      <div class="section-label">Simple Process</div>
+      <h2 class="section-title">How MediFind works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon">🔍</div>
+          <h3>Search</h3>
+          <p>Type the name of any drug. Generic or brand names both work.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon">📍</div>
+          <h3>Compare</h3>
+          <p>See nearby pharmacies with stock status, prices, and ratings.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon">📞</div>
+          <h3>Reserve or Call</h3>
+          <p>Reserve your drug for pickup or call the pharmacy directly — in one tap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section" id="map-section">
+    <div class="container">
+      <div class="section-label">Coverage</div>
+      <h2 class="section-title">Pharmacies on the map</h2>
+      <div id="map" class="map-container"></div>
+    </div>
+  </section>
+
+  <section class="popular-section">
+    <div class="container">
+      <div class="section-label">Quick Search</div>
+      <h2 class="section-title">Commonly searched drugs</h2>
+      <div class="drug-chips">
+        <button class="chip" onclick="quickSearch('Paracetamol')">💊 Paracetamol</button>
+        <button class="chip" onclick="quickSearch('Amoxicillin')">💊 Amoxicillin</button>
+        <button class="chip" onclick="quickSearch('Ibuprofen')">💊 Ibuprofen</button>
+        <button class="chip" onclick="quickSearch('Metformin')">💊 Metformin</button>
+        <button class="chip" onclick="quickSearch('Artemether')">💊 Artemether</button>
+        <button class="chip" onclick="quickSearch('Ciprofloxacin')">💊 Ciprofloxacin</button>
+        <button class="chip" onclick="quickSearch('Omeprazole')">💊 Omeprazole</button>
+        <button class="chip" onclick="quickSearch('Amlodipine')">💊 Amlodipine</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="join-section" id="join">
+    <div class="container join-inner">
+      <div class="join-text">
+        <div class="section-label light">Pharm House</div>
+        <h2 class="section-title light">List your pharmacy.<br/>Reach more patients.</h2>
+        <p>Join hundreds of pharmacies already on MediFind. Update your stock in real time and get more walk-in customers — for free to start.</p>
+        <button class="btn-white" onclick="openJoinModal()">Get Listed Today</button>
+      </div>
+      <div class="join-benefits">
+        <div class="benefit">✓ Free basic listing</div>
+        <div class="benefit">✓ Real-time stock updates</div>
+        <div class="benefit">✓ Reservation notifications</div>
+        <div class="benefit">✓ Analytics dashboard</div>
+        <div class="benefit">✓ WhatsApp alerts</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">✚</span>
+        <span class="logo-text">Medi<em>Find</em></span>
+        <p>Making medicine accessible across West Africa.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Product</h4>
+        <a href="#">Search Drugs</a>
+        <a href="#">Map View</a>
+        <a href="#">Pharm House</a>
+      </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h4>Support</h4>
+        <a href="#">FAQ</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 MediFind. Built for West Africa 🌍</p>
+    </div>
+  </footer>
+
+
+  <div class="modal-overlay" id="reserveModal" style="display:none" onclick="closeModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeReserveModal()">✕</button>
+      <h2>Reserve Drug</h2>
+      <p id="modalDrugInfo" class="modal-drug-info"></p>
+
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="reserveName" placeholder="e.g. Chidi Okeke" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="reservePhone" placeholder="e.g. 08012345678" />
+      </div>
+
+      <input type="hidden" id="reserveDrugName" />
+      <input type="hidden" id="reservePharmacyId" />
+
+      <button class="btn-primary full-width" onclick="submitReservation()">
+        Confirm Reservation
+      </button>
+
+      <div class="reservation-success" id="reservationSuccess" style="display:none">
+        <div class="success-icon">✅</div>
+        <p id="successMessage"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="joinModal" style="display:none" onclick="closeModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeJoinModal()">✕</button>
+      <h2>List Your Pharmacy</h2>
+      <p>Fill in your details and we'll reach out within 24 hours.</p>
+      <div class="form-group">
+        <label>Pharmacy Name</label>
+        <input type="text" id="joinPharmacyName" placeholder="e.g. Lagos Central Pharmacy" />
+      </div>
+      <div class="form-group">
+        <label>Contact Person</label>
+        <input type="text" id="joinContactName" placeholder="Your name" />
+      </div>
+      <div class="form-group">
+        <label>Phone / WhatsApp</label>
+        <input type="tel" id="joinPhone" placeholder="e.g. 08012345678" />
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <select id="joinCity">
+          <option>Lagos</option>
+          <option>Abuja</option>
+          <option>Accra</option>
+          <option>Dakar</option>
+        </select>
+      </div>
+      <button class="btn-primary full-width" onclick="submitJoinRequest()">
+        Submit Request
+      </button>
+      <div class="reservation-success" id="joinSuccess" style="display:none">
+        <div class="success-icon">🎉</div>
+        <p>We've received your request! Our team will contact you within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="static/js/main.js"></script>
+</body>
+</html>
