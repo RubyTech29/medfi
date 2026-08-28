@@ -5,6 +5,7 @@
     --navy:         #0d1b2a;
     --navy-mid:     #1c2f44;
     --white:        #ffffff;
+    /* --:        #242424; */
     --off-white:    #f7f9fb;
     --gray-100:     #f0f2f5;
     --gray-200:     #e2e8f0;
@@ -43,8 +44,8 @@
   
   body {
     font-family: var(--font-body);
-    background-color: var(--white);
-    color: var(--gray-800);
+    background-color: var(--navy);
+    color: var(--off-white);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -77,11 +78,11 @@
   .section-label {
     display: inline-block;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: bolder;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--green);
-    background: var(--green-light);
+    background: var(--off-white);
     padding: 4px 12px;
     border-radius: 99px;
     margin-bottom: 16px;
@@ -96,7 +97,7 @@
     font-size: clamp(1.8rem, 3.5vw, 2.6rem);
     font-weight: 800;
     line-height: 1.18;
-    color: var(--navy);
+    color: var(--off-white);
     margin-bottom: 40px;
   }
   .section-title.light { color: var(--white); }
@@ -138,7 +139,8 @@
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 100;
-    background: rgba(255,255,255,0.92);
+    /* background: rgba(255,255,255,0.92); */
+    background: var(--navy);
     backdrop-filter: blur(12px);         
     border-bottom: 1px solid var(--gray-200);
     transition: box-shadow var(--transition);
@@ -165,7 +167,7 @@
     font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 800;
-    color: var(--navy);
+    color: var(--off-white);
     flex-shrink: 0;
   }
   .logo-icon {
@@ -191,10 +193,10 @@
   .nav-links a {
     font-size: 0.9rem;
     font-weight: 500;
-    color: var(--gray-600);
+    color: var(--off-white);
     transition: color var(--transition);
   }
-  .nav-links a:hover { color: var(--navy); }
+  .nav-links a:hover { color: var(--gray-400); }
   
   .hamburger {
     display: none;
@@ -295,7 +297,7 @@
     font-size: clamp(2.6rem, 5.5vw, 4.2rem);
     font-weight: 800;
     line-height: 1.08;
-    color: var(--navy);
+    color: var(--off-white);
     margin-bottom: 20px;
     animation: fadeSlideUp 0.7s ease both 0.1s;
   }
@@ -317,7 +319,7 @@
   }
   
   .hero-sub {
-    color: var(--gray-600);
+    color: #ffffffb0;
     font-size: 1.05rem;
     line-height: 1.7;
     max-width: 480px;
@@ -718,7 +720,7 @@
   
   .Services {
     padding: 100px 0;
-    background: var(--white);
+    background: var(--navy);
   }
   
   .steps-grid {
@@ -731,8 +733,8 @@
     position: relative;
     padding: 36px 28px;
     border-radius: var(--radius-xl);
-    border: 2px solid var(--gray-100);
-    background: var(--white);
+    border: 2px solid rgba(255, 255, 255, 0.596);
+    background: var(--navy);
     transition: border-color var(--transition), box-shadow var(--transition);
     overflow: hidden;
   }
@@ -758,26 +760,28 @@
     font-family: var(--font-display);
     font-size: 1.2rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--off-white);
     margin-bottom: 10px;
   }
   .step-card p {
     font-size: 0.92rem;
-    color: var(--gray-600);
+    color: rgba(255, 255, 255, 0.76);
     line-height: 1.6;
   }
   
     .map-section {
     padding: 100px 0;
-    background: var(--off-white);
+    background: var(--navy);
   }
-  
+  .map-section .container{
+     color: var(--off-white);
+  }
   .map-container {
     height: 480px;
     border-radius: var(--radius-xl);
     overflow: hidden;
-    border: 2px solid var(--gray-200);
-    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--off-white);
+    /* box-shadow: var(--shadow-lg); */
   }
   
   .custom-marker {
@@ -793,7 +797,8 @@
   
     .popular-section {
     padding: 100px 0;
-    background: var(--white);
+    background: var(--navy);
+    border-top: 1px solid var(--off-white);
   }
   
   .drug-chips {
